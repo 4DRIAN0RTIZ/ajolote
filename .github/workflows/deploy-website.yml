@@ -25,12 +25,13 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
 
-      - uses: tailscale/github-action@v4
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -48,6 +49,6 @@ jobs:
           install -m 600 /dev/null "$RUNNER_TEMP/key"
           printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/key"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
-          rsync -rl --checksum --delete-delay --delay-updates \
-            -e "ssh -p $DEPLOY_PORT -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts" \
+          rsync -rl --timeout=60 --checksum --delete-delay --delay-updates \
+            -e "ssh -p $DEPLOY_PORT -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts" \
             website/ "$DEPLOY_USER@$DEPLOY_HOST:./"

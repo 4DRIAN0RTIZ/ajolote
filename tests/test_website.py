@@ -195,7 +195,6 @@ def test_a_late_failure_does_not_replace_the_current_page() -> None:
 @pytest.mark.parametrize(
     "tool, script",
     [
-        ("cat", "exit 1"),
         ("mv", '[[ "${@: -1}" == *versions.json ]] && exit 1; exec /usr/bin/mv "$@"'),
         # A signal arriving right after the snapshot is in place.
         ("mv", '/usr/bin/mv "$@"; [[ "${@: -1}" != *versions.json ]] && kill -TERM $PPID; true'),
@@ -213,9 +212,23 @@ def test_a_failed_registry_write_leaves_nothing_behind(
     result = subprocess.run(
         [str(repo / "scripts/freeze-docs.sh"), "v0.1.0"], env=env, capture_output=True
     )
-    if result.returncode != 0:
-        assert tree(repo / "website") == before
-        assert freeze(repo, "v0.1.0").returncode == 0
-    else:  # the fake was never used, so the release must be complete
-        assert (repo / "website/content/v0.1.0").is_dir()
-        assert [v["id"] for v in versions(repo)] == ["latest", "v0.1.0"]
+    assert result.returncode != 0
+    assert tree(repo / "website") == before
+    assert freeze(repo, "v0.1.0").returncode == 0
+
+
+def test_the_deploy_is_triggered_by_pushes_releases_and_by_hand() -> None:
+    workflow = (ROOT / ".github/workflows/deploy-website.yml").read_text()
+    release = (ROOT / ".github/workflows/publish-release.yml").read_text()
+    name = re.search(r"^name: (.+)$", release, re.M)[1]
+    for trigger in ("\n  push:\n", "\n  workflow_run:\n", "\n  workflow_dispatch:"):
+        assert trigger in workflow
+    assert f"workflows: [{name}]" in workflow
+
+
+def test_the_deploy_pins_its_actions_and_cannot_hang() -> None:
+    workflow = (ROOT / ".github/workflows/deploy-website.yml").read_text()
+    for action in re.findall(r"uses: (\S+)", workflow):
+        assert re.search(r"@[0-9a-f]{40}$", action), action
+    for bound in ("timeout-minutes:", "--timeout=", "ConnectTimeout=", "ServerAliveInterval="):
+        assert bound in workflow
