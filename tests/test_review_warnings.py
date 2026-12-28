@@ -95,3 +95,16 @@ def test_workflows_never_skip_ci():
 def test_license_names_its_holder():
     text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert "Copyright (c) 2026 4DRIAN0RTIZ" in text
+
+
+def test_status_still_lists_deadlines_when_a_stored_xml_is_damaged(env, capsys):  # noqa: F811
+    config = env / "config.toml"
+    config.write_text(
+        CONFIG + '\n[declarations]\nfirst_month = "2026-06"\n', encoding="utf-8"
+    )
+    add(env, capsys, "a.xml", cfdi())
+    next(env.rglob(f"{UUID_1}.xml")).write_text("<broken", encoding="utf-8")
+    code, out, err = run(capsys, "status")
+    assert code == 0
+    assert "2026-06  vence" in out
+    assert "XML dañado" in err

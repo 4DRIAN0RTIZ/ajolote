@@ -351,7 +351,12 @@ def _filed(args: argparse.Namespace, today: date) -> int:
 def _status(today: date) -> int:
     config = _load_config()
     registry = _registry(config)
-    _warn_issuer(registry)
+    try:
+        _warn_issuer(registry)
+    except (CfdiError, OSError) as error:
+        # The notice is optional here: deadlines do not depend on the stored XML.
+        reason = _os_problem(error) if isinstance(error, OSError) else error
+        print(f"Aviso: {reason}", file=sys.stderr)
     first = config.first_month
     if first is None:
         cancelled = registry.cancellations()
