@@ -1,4 +1,4 @@
-![ajolote: cobros e impuestos RESICO, en tu terminal](assets/banner.webp)
+![ajolote: cobros e impuestos RESICO, en tu terminal](https://raw.githubusercontent.com/4DRIAN0RTIZ/ajolote/main/assets/banner.webp)
 
 # ajolote
 
@@ -11,12 +11,13 @@ RESICO, desde la terminal y sin que tus datos salgan de tu máquina.
 
 ## Instalación
 
-Requiere Python 3.11 o superior. Desde la carpeta del repositorio:
+Requiere Python 3.11 o superior.
 
 ```bash
-uv tool install .    # o bien: pipx install .
+uv tool install ajolote    # o bien: pipx install ajolote
 mkdir -p ~/.config/ajolote
-cp -i config.example.toml ~/.config/ajolote/config.toml
+test -f ~/.config/ajolote/config.toml || curl -fsSL -o ~/.config/ajolote/config.toml \
+  https://raw.githubusercontent.com/4DRIAN0RTIZ/ajolote/main/config.example.toml
 ajolote --help
 ```
 
@@ -28,7 +29,7 @@ uv run --no-project --with pytest python -m pytest
 
 ## Licencia
 
-MIT. Ver [LICENSE](LICENSE).
+MIT. Ver [LICENSE](https://github.com/4DRIAN0RTIZ/ajolote/blob/main/LICENSE).
 
 ---
 

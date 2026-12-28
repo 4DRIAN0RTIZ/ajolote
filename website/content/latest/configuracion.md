@@ -4,7 +4,8 @@ Desde la carpeta del repositorio:
 
 ```bash
 mkdir -p ~/.config/ajolote
-cp -i config.example.toml ~/.config/ajolote/config.toml
+test -f ~/.config/ajolote/config.toml || curl -fsSL -o ~/.config/ajolote/config.toml \
+  https://raw.githubusercontent.com/4DRIAN0RTIZ/ajolote/main/config.example.toml
 ```
 
 Edita ese archivo con tu RFC y tus clientes.

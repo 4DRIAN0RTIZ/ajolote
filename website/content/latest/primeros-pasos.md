@@ -1,5 +1,7 @@
 # Primeros 10 minutos
 
+Esta guía usa los ejemplos del repositorio: `git clone https://github.com/4DRIAN0RTIZ/ajolote.git && cd ajolote`.
+
 Vas a probar la herramienta con facturas inventadas, sin tocar tus datos. Los archivos de `examples/` no tienen validez fiscal.
 
 ## Instalar
@@ -111,7 +113,8 @@ ajolote export 2026-11 --output "$AJOLOTE_DATA_DIR/paquete"
 ```bash
 unset AJOLOTE_CONFIG AJOLOTE_DATA_DIR
 mkdir -p ~/.config/ajolote
-cp -i config.example.toml ~/.config/ajolote/config.toml
+test -f ~/.config/ajolote/config.toml || curl -fsSL -o ~/.config/ajolote/config.toml \
+  https://raw.githubusercontent.com/4DRIAN0RTIZ/ajolote/main/config.example.toml
 ```
 
 Edita ese archivo con tu RFC y tus clientes, y registra tus XML con `ajolote add`. Antes de confiar en las cifras, revísalas con tu contador.

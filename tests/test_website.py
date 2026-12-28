@@ -123,7 +123,9 @@ def test_release_workflow_freezes_and_commits_the_docs() -> None:
 
 def test_website_deploys_from_main_with_read_only_access() -> None:
     workflow = (ROOT / ".github/workflows/deploy-website.yml").read_text()
-    assert "branches: [main]" in workflow and "if: github.ref == 'refs/heads/main'" in workflow
+    assert "branches: [main]" in workflow and "github.ref == 'refs/heads/main'" in workflow
+    # A workflow_run event reports the default branch, whatever it is.
+    assert "if: github.event_name == 'workflow_run' ||" in workflow
     assert "contents: read" in workflow and "write" not in workflow
     assert "https://ajolote.cuevaneander.tech" in (ROOT / "README.md").read_text(encoding="utf-8")
 
@@ -232,3 +234,22 @@ def test_the_deploy_pins_its_actions_and_cannot_hang() -> None:
         assert re.search(r"@[0-9a-f]{40}$", action), action
     for bound in ("timeout-minutes:", "--timeout=", "ConnectTimeout=", "ServerAliveInterval="):
         assert bound in workflow
+
+
+def test_the_release_publishes_to_pypi_without_stored_tokens() -> None:
+    workflow = (ROOT / ".github/workflows/publish-release.yml").read_text()
+    job = workflow.split("\n  publish-pypi:\n")[1].split("\n  sync-dev:\n")[0]
+    assert "environment: pypi" in job and "id-token: write" in job
+    assert "ref: ${{ needs.bump.outputs.version }}" in job
+    assert re.search(r"pypa/gh-action-pypi-publish@[0-9a-f]{40}", job)
+    assert "password" not in job and "secrets." not in job
+
+
+def test_installation_works_without_cloning_the_repository() -> None:
+    raw = "https://raw.githubusercontent.com/4DRIAN0RTIZ/ajolote/main/"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"]({raw}assets/banner.webp)" in readme  # PyPI has no relative files
+    for page in (ROOT / "README.md", LATEST / "instalacion.md", WEBSITE / "index.html"):
+        text = page.read_text(encoding="utf-8")
+        assert "pipx install ajolote" in text and "uv tool install ajolote" in text
+        assert f"{raw}config.example.toml" in text
