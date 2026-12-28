@@ -28,3 +28,8 @@ facturas.csv
 
 # graphify output
 /graphify-out/
+
+# Local notes, kept out of the repository
+/PRIMEROS_PASOS.md
+/REVISION_CONTADOR.md
+/feature_list.json

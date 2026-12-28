@@ -1,6 +1,5 @@
-"""The shipped example files and the guide that uses them must keep working."""
+"""The shipped example files must keep working."""
 
-import shlex
 from datetime import date
 from pathlib import Path
 
@@ -10,7 +9,6 @@ from ajolote.cli import main
 
 ROOT = Path(__file__).parent.parent
 EXAMPLES = sorted((ROOT / "examples").glob("*.xml"))
-GUIDE = ROOT / "PRIMEROS_PASOS.md"
 TODAY = date(2026, 12, 28)
 
 
@@ -42,20 +40,3 @@ def test_examples_import_and_add_up(env, capsys):
 def test_examples_say_they_are_fictitious():
     for path in EXAMPLES:
         assert "EJEMPLO FICTICIO" in path.read_text(encoding="utf-8")
-
-
-def test_every_command_in_the_guide_runs(env, capsys):
-    lines = [
-        line.split("#")[0].strip()
-        for line in GUIDE.read_text(encoding="utf-8").splitlines()
-        if line.startswith("ajolote ")
-    ]
-    assert len(lines) >= 6
-    for line in lines:
-        argv = [
-            str(ROOT / word) if word.startswith("examples/") else word
-            for word in shlex.split(line)[1:]
-        ]
-        if any("*" in word for word in argv):
-            argv = [argv[0], *map(str, EXAMPLES)]
-        assert main(argv, today=TODAY) == 0, line

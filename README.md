@@ -10,9 +10,6 @@ RESICO.
 Calcula cuánto cobrar y cuánto apartar, y lleva un registro de tus facturas
 emitidas a partir de sus XML.
 
-¿Primera vez? Sigue [Primeros 10 minutos](PRIMEROS_PASOS.md). Para tu contador:
-[lista de revisión](REVISION_CONTADOR.md).
-
 No timbra facturas, no se conecta al SAT ni a ningún PAC y no guarda
 contraseñas, e.firma ni certificados.
 

@@ -157,8 +157,7 @@ def test_atomic_writes_reach_the_disk(tmp_path, monkeypatch):
 
 
 def test_published_files_do_not_point_to_local_tooling():
-    names = [".gitignore", "README.md", "PRIMEROS_PASOS.md", "REVISION_CONTADOR.md",
-             "config.example.toml", "feature_list.json"]
+    names = [".gitignore", "README.md", "config.example.toml"]
     for name in names:
         text = (ROOT / name).read_text(encoding="utf-8")
         for reference in ("HARNESS", "require_green_init"):
@@ -169,7 +168,6 @@ def test_documentation_matches_the_commands():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "cp -i config.example.toml" in readme
     assert "borra su línea" not in readme and "--undo" in readme
-    assert "\najolote paid " in (ROOT / "PRIMEROS_PASOS.md").read_text(encoding="utf-8")
     example = (ROOT / "config.example.toml").read_text(encoding="utf-8")
     assert "\nrfc = " in example.split("[clients")[0]
     assert "\nrfc = " not in "[clients" + example.split("[clients", 1)[1]
