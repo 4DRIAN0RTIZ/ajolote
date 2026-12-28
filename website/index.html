@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ajolote: cobros e impuestos RESICO en tu terminal</title>
+    <meta name="description" content="Control local de cobros e impuestos estimados para freelancers mexicanos en RESICO.">
+    <meta name="theme-color" content="#101628">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="ajolote: sabe cuánto es tuyo antes de gastarlo">
+    <meta property="og:description" content="Control local de cobros e impuestos estimados para freelancers mexicanos en RESICO.">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/site.css">
+  </head>
+  <body class="landing">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="top">
+      <a class="brand" href="./"><span aria-hidden="true">&gt;</span> ajolote</a>
+      <nav aria-label="Principal">
+        <a href="#instalar">Instalar</a>
+        <a href="docs.html">Documentación</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="hero">
+        <div class="hero__copy">
+          <h1>Descubre cuánto es tuyo <em>antes de gastarlo.</em></h1>
+          <p class="hero__lead">Control local de cobros e impuestos estimados para freelancers mexicanos en RESICO.</p>
+          <p class="actions">
+            <a class="button" href="#instalar">Instalar desde el código</a>
+            <a class="button button--quiet" href="docs.html?p=primeros-pasos">Primeros 10 minutos</a>
+          </p>
+        </div>
+        <img class="hero__mascot" src="assets/img/ajolote.webp" width="760" height="794" alt="Un ajolote rosa sentado, con facturas en una mano y monedas en la otra.">
+      </section>
+
+      <section class="split" aria-labelledby="split-title">
+        <h2 id="split-title">De lo que entra, no todo es tuyo</h2>
+        <p class="lead">Ejemplo de una factura de $10,000.00 más IVA, con un cliente inventado.</p>
+        <fieldset class="switch">
+          <legend>Tipo de cliente</legend>
+          <label><input type="radio" name="case" id="case-client" checked> Te retiene impuestos</label>
+          <label><input type="radio" name="case" id="case-plain"> No te retiene</label>
+        </fieldset>
+
+        <div class="money case-client">
+          <p class="money__in">Cobras <strong>$10,408.33</strong></p>
+          <div class="money__bar" aria-hidden="true"><span class="money__mine" style="flex-grow: 9875.00"></span><span class="money__tax" style="flex-grow: 533.33"></span></div>
+          <dl class="money__legend">
+            <div class="is-mine"><dt>Neto para ti</dt><dd>$9,875.00</dd></div>
+            <div class="is-tax"><dt>Por apartar</dt><dd>$533.33</dd></div>
+          </dl>
+        </div>
+        <div class="money case-plain">
+          <p class="money__in">Cobras <strong>$11,600.00</strong></p>
+          <div class="money__bar" aria-hidden="true"><span class="money__mine" style="flex-grow: 9900.00"></span><span class="money__tax" style="flex-grow: 1700.00"></span></div>
+          <dl class="money__legend">
+            <div class="is-mine"><dt>Neto para ti</dt><dd>$9,900.00</dd></div>
+            <div class="is-tax"><dt>Por apartar</dt><dd>$1,700.00</dd></div>
+          </dl>
+        </div>
+
+        <pre class="term case-client" tabindex="0" aria-label="Salida de ajolote calc 10000 --client empresa"><code><span class="term__cmd">$ ajolote calc 10000 --client empresa</span>
+Cliente: EMPRESA FICTICIA, SA DE CV
+  Subtotal                            $10,000.00
+  IVA (16 %)                           $1,600.00
+  Retención de ISR                      -$125.00
+  Retención de IVA                    -$1,066.67
+  Total a cobrar                      $10,408.33
+
+  Acumulado previo del mes                 $0.00
+  Ingreso del mes                     $10,000.00
+  Tasa ISR RESICO                           1.0%
+  ISR que genera                         $100.00
+
+  ISR por apartar                          $0.00
+  IVA por apartar                        $533.33
+  Total por apartar                      $533.33
+  Neto para ti                         $9,875.00
+  ISR retenido de más                     $25.00
+
+Estimación sin IVA acreditable; no sustituye a tu contador.</code></pre>
+        <pre class="term case-plain" tabindex="0" aria-label="Salida de ajolote calc 10000"><code><span class="term__cmd">$ ajolote calc 10000</span>
+Sin cliente: no se aplican retenciones.
+  Subtotal                            $10,000.00
+  IVA (16 %)                           $1,600.00
+  Total a cobrar                      $11,600.00
+
+  Acumulado previo del mes                 $0.00
+  Ingreso del mes                     $10,000.00
+  Tasa ISR RESICO                           1.0%
+  ISR que genera                         $100.00
+
+  ISR por apartar                        $100.00
+  IVA por apartar                      $1,600.00
+  Total por apartar                    $1,700.00
+  Neto para ti                         $9,900.00
+
+Estimación sin IVA acreditable; no sustituye a tu contador.</code></pre>
+      </section>
+
+      <section class="row" aria-labelledby="month-title">
+        <div>
+          <h2 id="month-title">Llega a la declaración sin sorpresas</h2>
+          <p>Registra los XML de tus facturas y complementos de pago. ajolote suma lo <strong>efectivamente cobrado</strong> en el mes, resta notas de crédito y te separa lo que sigue pendiente.</p>
+          <p><code>ajolote status</code> te muestra qué meses faltan de declarar y su fecha límite estimada. <code>ajolote export</code> arma los CSV para tu contador.</p>
+          <p class="note">Las cifras son estimaciones y no consideran IVA acreditable.</p>
+        </div>
+        <pre class="term " tabindex="0" aria-label="Salida de ajolote month 2026-11"><code><span class="term__cmd">$ ajolote month 2026-11</span>
+Resumen de 2026-11 (por fecha de cobro)
+  Ingreso cobrado                     $19,000.00
+  IVA cobrado                          $3,040.00
+  Tasa ISR RESICO                           1.0%
+  ISR que genera                         $190.00
+  Retención de ISR                       $237.50
+  Retención de IVA                     $2,026.67
+
+  ISR estimado a pagar                     $0.00
+  IVA estimado a pagar                 $1,013.33
+  ISR retenido de más                     $47.50
+
+Cobros y devoluciones del mes (ingreso en MXN):
+  2026-11-03        $10,000.00  PUE              EMPRESA FICTICIA, SA DE CV
+              AAAAAAAA-0000-4000-8000-000000000001
+  2026-11-20        $10,000.00  complemento      EMPRESA FICTICIA, SA DE CV
+              AAAAAAAA-0000-4000-8000-000000000002
+  2026-11-25        -$1,000.00  nota de crédito  EMPRESA FICTICIA, SA DE CV
+              AAAAAAAA-0000-4000-8000-000000000004
+
+PPD pendientes de cobro a la fecha (saldo en la moneda de la factura):
+  2026-11-05        $10,408.33  MXN  EMPRESA FICTICIA, SA DE CV
+              AAAAAAAA-0000-4000-8000-000000000002
+
+Estimación sin IVA acreditable; no sustituye a tu contador.</code></pre>
+      </section>
+
+      <section class="row row--flip" aria-labelledby="quote-title">
+        <div>
+          <h2 id="quote-title">Cotiza sabiendo qué te queda</h2>
+          <p>Calcula antes de facturar: total a cobrar, retenciones de tu cliente, cuánto apartar y tu neto.</p>
+          <p>En RESICO la tasa del tramo se aplica a todo el ingreso del mes. Si una factura nueva te sube de tramo, el cálculo incluye la diferencia sobre lo ya acumulado.</p>
+          <p><a href="docs.html?p=calculo">Cómo se calcula</a></p>
+        </div>
+        <pre class="term " tabindex="0" aria-label="Salida de ajolote calc 5000 --accumulated 22000"><code><span class="term__cmd">$ ajolote calc 5000 --accumulated 22000</span>
+Sin cliente: no se aplican retenciones.
+  Subtotal                             $5,000.00
+  IVA (16 %)                             $800.00
+  Total a cobrar                       $5,800.00
+
+  Acumulado previo del mes            $22,000.00
+  Ingreso del mes                     $27,000.00
+  Tasa ISR RESICO                           1.1%
+  ISR que genera                          $77.00
+
+  ISR por apartar                         $77.00
+  IVA por apartar                        $800.00
+  Total por apartar                      $877.00
+  Neto para ti                         $4,923.00
+
+Estimación sin IVA acreditable; no sustituye a tu contador.</code></pre>
+      </section>
+
+      <section class="row row--private" aria-labelledby="private-title">
+        <div>
+          <h2 id="private-title">Tus datos se quedan en tu máquina</h2>
+          <p>No hay cuenta ni nube. No se conecta al SAT ni a ningún PAC, y no guarda contraseñas, e.firma ni certificados.</p>
+          <p class="note">Los archivos no se cifran: respáldalos y protégelos como cualquier documento fiscal.</p>
+        </div>
+        <dl class="files">
+          <div><dt>xml/&lt;UUID&gt;.xml</dt><dd>copia de cada comprobante</dd></div>
+          <div><dt>cobros.json</dt><dd>tus marcas de cobro</dd></div>
+          <div><dt>cancelaciones.json</dt><dd>lo que marcaste como cancelado</dd></div>
+          <div><dt>declaraciones.json</dt><dd>los meses que ya declaraste</dd></div>
+          <div><dt>facturas.csv</dt><dd>se regenera solo</dd></div>
+        </dl>
+      </section>
+
+      <section class="install" id="instalar" aria-labelledby="install-title">
+        <h2 id="install-title">Instalar desde el código</h2>
+        <p>El repositorio es privado y no hay paquete publicado. Con acceso al código y Python 3.11 o superior, entra a la carpeta del proyecto.</p>
+        <ol>
+          <li>Instala el comando.
+            <pre tabindex="0"><code>uv tool install .
+# o bien
+pipx install .</code></pre>
+          </li>
+          <li>Copia la configuración de ejemplo y pon tu RFC y tus clientes.
+            <pre tabindex="0"><code>mkdir -p ~/.config/ajolote
+cp -i config.example.toml ~/.config/ajolote/config.toml</code></pre>
+          </li>
+          <li>Haz tu primer cálculo.
+            <pre tabindex="0"><code>ajolote calc 10000</code></pre>
+          </li>
+        </ol>
+        <p class="actions"><a class="button button--quiet" href="docs.html?p=instalacion">Guía de instalación</a></p>
+      </section>
+
+      <section class="disclaimer" aria-labelledby="disclaimer-title">
+        <h2 id="disclaimer-title">No sustituye a un contador</h2>
+        <p>ajolote estima cobros e impuestos a partir de tus XML y de tus marcas. No presenta declaraciones, no timbra facturas y no garantiza que cumplas con tus obligaciones. Verifica reglas, tasas y límites contra la ley vigente y revisa tus cifras con tu contador.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>ajolote · MIT</p>
+      <p><a href="docs.html">Documentación</a> · <a href="docs.html?p=limites">Límites</a></p>
+    </footer>
+  </body>
+</html>

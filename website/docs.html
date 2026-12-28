@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Documentación · ajolote</title>
+    <meta name="description" content="Instalación, configuración, comandos y cálculo de ajolote.">
+    <meta name="theme-color" content="#101628">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="stylesheet" href="assets/css/site.css">
+  </head>
+  <body class="docs">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="top">
+      <a class="brand" href="./"><span aria-hidden="true">&gt;</span> ajolote</a>
+      <label class="version">Versión <select id="version"></select></label>
+    </header>
+    <div class="docs__layout">
+      <nav class="docs__nav" aria-label="Documentación">
+        <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav">Índice</button>
+        <div id="nav"></div>
+      </nav>
+      <main id="contenido" tabindex="-1">
+        <p class="notice" id="notice" hidden></p>
+        <article id="doc" class="prose" aria-busy="true"><p>Cargando…</p></article>
+        <nav class="pager" id="pager" aria-label="Seguir leyendo"></nav>
+        <noscript><p>La documentación necesita JavaScript. También está en <code>website/content/latest/</code>.</p></noscript>
+      </main>
+      <nav class="docs__outline" id="outline" aria-label="En esta página"></nav>
+    </div>
+    <script src="assets/js/marked.min.js" defer></script>
+    <script src="assets/js/docs.js" defer></script>
+  </body>
+</html>

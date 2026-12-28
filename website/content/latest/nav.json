@@ -1,0 +1,96 @@
+{
+  "sections": [
+    {
+      "title": "Empezar",
+      "pages": [
+        "intro",
+        "instalacion",
+        "configuracion",
+        "primeros-pasos"
+      ]
+    },
+    {
+      "title": "Comandos",
+      "pages": [
+        "calc",
+        "add",
+        "month",
+        "paid",
+        "cancel",
+        "status",
+        "filed",
+        "export"
+      ]
+    },
+    {
+      "title": "Referencia",
+      "pages": [
+        "calculo",
+        "fechas",
+        "limites"
+      ]
+    }
+  ],
+  "pages": {
+    "intro": {
+      "title": "Qué es ajolote",
+      "file": "intro.md"
+    },
+    "instalacion": {
+      "title": "Instalación",
+      "file": "instalacion.md"
+    },
+    "configuracion": {
+      "title": "Configuración",
+      "file": "configuracion.md"
+    },
+    "primeros-pasos": {
+      "title": "Primeros 10 minutos",
+      "file": "primeros-pasos.md"
+    },
+    "calc": {
+      "title": "ajolote calc",
+      "file": "comandos/calc.md"
+    },
+    "add": {
+      "title": "ajolote add",
+      "file": "comandos/add.md"
+    },
+    "month": {
+      "title": "ajolote month",
+      "file": "comandos/month.md"
+    },
+    "paid": {
+      "title": "ajolote paid",
+      "file": "comandos/paid.md"
+    },
+    "cancel": {
+      "title": "ajolote cancel",
+      "file": "comandos/cancel.md"
+    },
+    "status": {
+      "title": "ajolote status",
+      "file": "comandos/status.md"
+    },
+    "filed": {
+      "title": "ajolote filed",
+      "file": "comandos/filed.md"
+    },
+    "export": {
+      "title": "ajolote export",
+      "file": "comandos/export.md"
+    },
+    "calculo": {
+      "title": "Cómo se calcula",
+      "file": "calculo.md"
+    },
+    "fechas": {
+      "title": "Fechas límite",
+      "file": "fechas.md"
+    },
+    "limites": {
+      "title": "Límites",
+      "file": "limites.md"
+    }
+  }
+}
