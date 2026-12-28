@@ -56,6 +56,8 @@ class Registry:
         self.filings_path = data_dir / "declaraciones.json"
         # Set when a change was saved but the derived CSV could not be rebuilt.
         self.csv_error: Exception | None = None
+        # Stored documents left out by the last read because of their issuer RFC.
+        self.foreign_count = 0
 
     def add(self, data: bytes) -> AddResult:
         invoice = parse_cfdi(data)
@@ -88,6 +90,7 @@ class Registry:
 
     def invoices(self) -> list[Invoice]:
         result = []
+        self.foreign_count = 0
         for path in self.xml_dir.glob("*.xml"):
             try:
                 invoice = parse_cfdi(path.read_bytes())
@@ -98,7 +101,23 @@ class Registry:
                 ) from None
             if invoice.issuer_rfc == self.issuer_rfc:
                 result.append(invoice)
+            else:
+                self.foreign_count += 1
         return sorted(result, key=lambda item: (item.date, item.uuid))
+
+    def issuer_warning(self) -> str | None:
+        """Explain why stored documents are missing from every total, if any are."""
+        self.invoices()
+        if not self.foreign_count:
+            return None
+        if self.foreign_count == 1:
+            ignored = "1 comprobante guardado se ignora porque su RFC emisor"
+        else:
+            ignored = f"{self.foreign_count} comprobantes guardados se ignoran porque su RFC emisor"
+        return (
+            f"{ignored} no es el de tu configuración. Probablemente cambiaste o escribiste "
+            "mal issuer.rfc en config.toml."
+        )
 
     def marks(self) -> dict[str, date]:
         return _load_dates(self.marks_path)
@@ -186,7 +205,11 @@ class Registry:
         )
 
     def ledger(self) -> Ledger:
-        return build_ledger(self.invoices(), self.marks(), set(self.cancellations()))
+        ledger = build_ledger(self.invoices(), self.marks(), set(self.cancellations()))
+        warning = self.issuer_warning()
+        if warning:
+            ledger.warnings.insert(0, warning)
+        return ledger
 
     def month_income(self, year: int, month: int) -> Decimal:
         return sum(

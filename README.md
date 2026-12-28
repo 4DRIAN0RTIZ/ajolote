@@ -1,3 +1,5 @@
+![ajolote: cobros e impuestos RESICO, en tu terminal](assets/banner.webp)
+
 # ajolote
 
 Control local de cobros e impuestos estimados para freelancers mexicanos en
@@ -102,7 +104,8 @@ cálculo (en el CSV aparece con `Cancelada = sí`). La marca se guarda en
 `cancelaciones.json`.
 
 Si registras una factura que sustituye a otra (relación 04) y la original no está
-marcada como cancelada, `month` muestra un aviso.
+marcada como cancelada, `month` muestra un aviso. Lo mismo ocurre con una nota de
+crédito que sustituye a otra: mientras no canceles la original, se restan las dos.
 
 ### Notas de crédito
 
@@ -112,7 +115,8 @@ Las facturas de egreso se ligan con su factura por `CfdiRelacionados`:
 2. El resto se considera dinero devuelto: resta ingreso, IVA y retenciones (los
    de la nota) en el mes de la **fecha de la nota**.
 3. No pueden devolver más de lo cobrado; el sobrante se ignora con aviso.
-4. Sin factura relacionada, se resta completa en su fecha, con aviso.
+4. Sin factura relacionada, se resta completa en su fecha, con aviso. Una nota
+   sustituta (relación 04) sin factura propia usa la de la nota que sustituye.
 5. Si la factura relacionada no está registrada o usa otra moneda, no se aplica,
    con aviso.
 
@@ -187,7 +191,8 @@ y tus marcas (`cobros.json`, `cancelaciones.json`,
   el XML original la repara.
 - Si `facturas.csv` no se puede regenerar (por ejemplo, está bloqueado), el
   cambio se guarda de todas formas y se muestra un aviso.
-- Se rechazan comprobantes cuyo RFC emisor no sea el tuyo.
+- Se rechazan comprobantes cuyo RFC emisor no sea el tuyo. Si cambias
+  `issuer.rfc`, los ya guardados con otro RFC se ignoran y se muestra un aviso.
 - Las facturas de ingreso suman y las notas de crédito restan. Nómina y traslado
   se guardan sin efecto. Las de pago solo registran cobros.
 - En moneda extranjera, los cobros por complemento usan el tipo de cambio del

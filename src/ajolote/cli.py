@@ -242,7 +242,9 @@ def _calc(args: argparse.Namespace, today: date) -> int:
                 raise ConfigError(f"Cliente desconocido: {args.client}. Disponibles: {known}.")
         if accumulated is None:
             # Refunds can leave the month below zero; the estimate starts from zero.
-            collected = _registry(config).month_income(today.year, today.month)
+            registry = _registry(config)
+            collected = registry.month_income(today.year, today.month)
+            _warn_issuer(registry)
             accumulated = max(collected, Decimal("0.00"))
 
     result = calculate(
@@ -266,6 +268,12 @@ def _paid(args: argparse.Namespace, today: date) -> int:
         print(f"Cobro registrado: {invoice.uuid} el {paid_on.isoformat()}.")
     _warn_csv(registry)
     return 0
+
+
+def _warn_issuer(registry: Registry) -> None:
+    warning = registry.issuer_warning()
+    if warning:
+        print(f"Aviso: {warning}", file=sys.stderr)
 
 
 def _warn_csv(registry: Registry) -> None:
@@ -292,7 +300,8 @@ def _month(args: argparse.Namespace, today: date) -> int:
 def _export(args: argparse.Namespace) -> int:
     year, month = args.month
     period = f"{year}-{month:02d}"
-    ledger = _registry(_load_config()).ledger()
+    registry = _registry(_load_config())
+    ledger = registry.ledger()
     target = args.output or Path(f"ajolote-{period}")
     if target.exists() or target.is_symlink():
         raise ValueError(f"{target} ya existe. Bórrala o elige otra carpeta con --output.")
@@ -307,6 +316,7 @@ def _export(args: argparse.Namespace) -> int:
         staging.rename(target)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+    _warn_issuer(registry)
     print(f"Paquete de {period} para tu contador en {target}")
     print("Contiene datos fiscales: compártelo por un medio seguro.")
     return 0
@@ -341,6 +351,7 @@ def _filed(args: argparse.Namespace, today: date) -> int:
 def _status(today: date) -> int:
     config = _load_config()
     registry = _registry(config)
+    _warn_issuer(registry)
     first = config.first_month
     if first is None:
         cancelled = registry.cancellations()
@@ -385,9 +396,9 @@ def _row(label: str, amount: Decimal) -> None:
     print(f"  {label:<28}{_money(amount):>18}")
 
 
-def _name(invoice: Invoice) -> str:
+def _clean(text: str) -> str:
     # Text from an XML must not reach the terminal as control sequences.
-    return "".join(c for c in invoice.receiver_name if c.isprintable())
+    return "".join(c for c in text if c.isprintable())
 
 
 def _print_month(label: str, summary: MonthSummary, ledger: Ledger, entries: list) -> None:
@@ -414,7 +425,7 @@ def _print_month(label: str, summary: MonthSummary, ledger: Ledger, entries: lis
 
     print("\nCobros y devoluciones del mes (ingreso en MXN):")
     for e in entries:
-        print(f"  {e.date.isoformat()}  {_money(e.income):>16}  {e.source:<15}  {_name(e.invoice)}")
+        print(f"  {e.date.isoformat()}  {_money(e.income):>16}  {e.source:<15}  {_clean(e.invoice.receiver_name)}")
         print(f"              {e.invoice.uuid}")
     if not entries:
         print("  Ninguna.")
@@ -424,7 +435,7 @@ def _print_month(label: str, summary: MonthSummary, ledger: Ledger, entries: lis
         invoice = item.invoice
         print(
             f"  {invoice.date.date().isoformat()}  {_money(item.balance):>16}  "
-            f"{invoice.currency}  {_name(invoice)}"
+            f"{_clean(invoice.currency)}  {_clean(invoice.receiver_name)}"
         )
         print(f"              {invoice.uuid}")
     if not ledger.pending:

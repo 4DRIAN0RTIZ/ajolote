@@ -108,7 +108,7 @@ def parse_cfdi(data: bytes) -> Invoice:
     if issuer is None or receiver is None:
         raise CfdiError("Falta el emisor o el receptor.")
 
-    currency = root.get("Moneda", "MXN")
+    currency = _currency(root.get("Moneda", "MXN"), "Moneda")
     exchange_rate = Decimal("1")
     if kind in (INCOME, CREDIT_NOTE) and currency != "MXN":
         exchange_rate = _rate(_positive(root.get("TipoCambio"), "TipoCambio"), "TipoCambio")
@@ -160,7 +160,7 @@ def _payments(root: ET.Element) -> tuple[Payment, ...]:
             paid_on = datetime.fromisoformat(node.get("FechaPago", "")).date()
         except ValueError:
             raise CfdiError("FechaPago no válida.") from None
-        currency = node.get("MonedaP", "")
+        currency = _currency(node.get("MonedaP", ""), "MonedaP")
         rate = Decimal("1")
         if currency != "MXN":
             rate = _rate(_positive(node.get("TipoCambioP"), "TipoCambioP"), "TipoCambioP")
@@ -181,7 +181,7 @@ def _payment(node: ET.Element, paid_on: date, currency: str, rate: Decimal) -> P
     installment = node.get("NumParcialidad", "")
     if not re.fullmatch(r"[1-9][0-9]{0,5}", installment):
         raise CfdiError("NumParcialidad falta o no es válido.")
-    document_currency = node.get("MonedaDR", "")
+    document_currency = _currency(node.get("MonedaDR", ""), "MonedaDR")
     equivalence = Decimal("1")
     if document_currency != currency or node.get("EquivalenciaDR") is not None:
         equivalence = _positive(node.get("EquivalenciaDR"), "EquivalenciaDR")
@@ -221,6 +221,12 @@ def _parse_xml(data: bytes) -> ET.Element:
             "El archivo no es un XML válido o está incompleto. Descarga de nuevo el XML "
             "original (no el PDF)."
         ) from None
+
+
+def _currency(value: str, field: str) -> str:
+    if not re.fullmatch(r"[A-Z]{3}", value):
+        raise CfdiError(f"{field} debe ser un código de moneda de tres letras, como MXN.")
+    return value
 
 
 def _amount(value: str | None, field: str) -> Decimal:

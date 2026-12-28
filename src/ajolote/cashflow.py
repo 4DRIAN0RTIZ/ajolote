@@ -63,6 +63,7 @@ def build_ledger(
 ) -> Ledger:
     warnings: list[str] = []
     active = [item for item in invoices if item.uuid not in cancelled]
+    documents = {item.uuid: item for item in invoices}
     payments = _payments_by_document(active, warnings)
     collections: list[Collection] = []
     balances: dict[str, _Balance] = {}
@@ -70,6 +71,7 @@ def build_ledger(
 
     for invoice in active:
         if invoice.kind == CREDIT_NOTE:
+            _check_replacement(invoice, active, warnings)
             events.append((invoice.date.date(), _NOTE, invoice.uuid, invoice))
         if invoice.kind != INCOME:
             continue
@@ -99,7 +101,8 @@ def build_ledger(
 
     for when, kind, _, document in sorted(events, key=lambda event: event[:3]):
         if kind == _NOTE:
-            _apply_note(document, balances, cancelled, collections, warnings)
+            related = _noted_documents(document, documents)
+            _apply_note(document, related, balances, cancelled, collections, warnings)
             continue
         balance = balances[document.uuid]
         source = "manual" if kind == _MARK else "PUE"
@@ -119,22 +122,48 @@ def build_ledger(
 
 def _check_replacement(invoice: Invoice, active: list[Invoice], warnings: list[str]) -> None:
     replaced = {r.uuid for r in invoice.related if r.relation == REPLACEMENT}
+    label, effect = "La factura", "sumando"
+    if invoice.kind == CREDIT_NOTE:
+        label, effect = "La nota de crédito", "restando"
     for other in active:
-        if other.kind == INCOME and other.uuid in replaced:
+        if other.kind == invoice.kind and other.uuid in replaced:
             warnings.append(
-                f"La factura {invoice.uuid} sustituye a {other.uuid}, que no está marcada "
-                "como cancelada: podrías estar sumando dos veces."
+                f"{label} {invoice.uuid} sustituye a {other.uuid}, que no está marcada "
+                f"como cancelada: podrías estar {effect} dos veces."
             )
+
+
+def _noted_documents(note: Invoice, documents: dict[str, Invoice]) -> list[str]:
+    """Invoices a credit note refers to.
+
+    A replacement note that only names the note it replaces inherits its invoices.
+    """
+    seen = set()
+    current = [note]
+    while current:
+        related = [r.uuid for item in current for r in item.related if r.relation != REPLACEMENT]
+        if related:
+            return list(dict.fromkeys(related))
+        seen.update(item.uuid for item in current)
+        current = [
+            documents[r.uuid]
+            for item in current
+            for r in item.related
+            if r.uuid in documents
+            and r.uuid not in seen
+            and documents[r.uuid].kind == CREDIT_NOTE
+        ]
+    return []
 
 
 def _apply_note(
     note: Invoice,
+    related: list[str],
     balances: dict[str, _Balance],
     cancelled: frozenset[str] | set[str],
     collections: list[Collection],
     warnings: list[str],
 ) -> None:
-    related = [r.uuid for r in note.related if r.relation != REPLACEMENT]
     if not related:
         warnings.append(
             f"Nota de crédito {note.uuid} sin factura relacionada: se resta completa en su fecha."

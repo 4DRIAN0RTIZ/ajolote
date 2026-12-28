@@ -38,5 +38,8 @@ jobs:
             echo "No changelog changes"
             exit 0
           fi
-          git commit -m "chore(changelog): update CHANGELOG.md [skip ci]"
+          # No skip marker: at the head of dev it would also skip CI and the release
+          # of a later pull request. There is no loop, because pushes made with
+          # GITHUB_TOKEN do not start push workflows, and CHANGELOG.md is ignored.
+          git commit -m "chore(changelog): update CHANGELOG.md"
           git push
