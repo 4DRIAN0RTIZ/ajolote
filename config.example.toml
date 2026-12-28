@@ -1,0 +1,27 @@
+# Copia este archivo a ~/.config/ajolote/config.toml y pon tus datos.
+# Las tasas van como fracción: 0.0125 = 1.25 %.
+
+[issuer]
+rfc = "XOJI740919U48"          # RFC de prueba del SAT: cámbialo por el tuyo
+name = "PERSONA DE PRUEBA"
+
+# Cliente persona moral que te retiene. Confirma las tasas con tu contador.
+[clients.empresa]
+name = "EMPRESA FICTICIA, SA DE CV"
+isr_retention_rate = 0.0125
+iva_retention_rate = 0.106667
+
+# Cliente sin retenciones.
+[clients.particular]
+name = "CLIENTE PARTICULAR"
+isr_retention_rate = 0
+iva_retention_rate = 0
+
+# Opcional: para `ajolote status`.
+[declarations]
+# Primer mes a revisar. Si se omite, el de tu factura más antigua.
+# first_month = "2026-01"
+# Días inhábiles adicionales que recorren la fecha límite (p. ej. Jueves y
+# Viernes Santos). NO pongas las vacaciones generales del SAT: para declarar y
+# pagar cuentan como días hábiles (art. 12 del CFF).
+extra_non_business_days = []

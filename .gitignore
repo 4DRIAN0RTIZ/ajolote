@@ -1,0 +1,30 @@
+# Local agent tooling, never committed
+/AGENTS.md
+/CLAUDE.md
+/docs/
+/progress/
+/CHECKPOINTS.md
+/init.sh
+/.claude/agents/
+/.atl/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+uv.lock
+
+# Personal fiscal data: never commit it
+/config.toml
+*.xml
+!/examples/*.xml
+/ajolote-[0-9]*/
+facturas.csv
+*.pdf
+
+# graphify output
+/graphify-out/

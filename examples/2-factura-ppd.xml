@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- EJEMPLO FICTICIO de ajolote: sellos y folios inventados, sin validez fiscal. -->
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital"
+    Version="4.0" Fecha="2026-11-05T10:00:00" TipoDeComprobante="I" MetodoPago="PPD" FormaPago="99" Moneda="MXN" SubTotal="20000.00" Total="20816.66"
+    Exportacion="01" LugarExpedicion="01000"
+    Sello="RUpFTVBMTy1TSU4tVkFMSURFWg==" NoCertificado="00000000000000000000" Certificado="RUpFTVBMTy1TSU4tVkFMSURFWg==">
+  <cfdi:Emisor Rfc="XOJI740919U48" Nombre="PERSONA DE PRUEBA" RegimenFiscal="626"/>
+  <cfdi:Receptor Rfc="EKU9003173C9" Nombre="EMPRESA FICTICIA, SA DE CV" DomicilioFiscalReceptor="01000" RegimenFiscalReceptor="601" UsoCFDI="G03"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111500" Cantidad="1" ClaveUnidad="E48" Descripcion="Servicio de ejemplo"
+        ValorUnitario="20000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00"/>
+        </cfdi:Traslados>
+        <cfdi:Retenciones>
+          <cfdi:Retencion Base="20000.00" Impuesto="001" TipoFactor="Tasa" TasaOCuota="0.012500" Importe="250.00"/>
+          <cfdi:Retencion Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.106667" Importe="2133.34"/>
+        </cfdi:Retenciones>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosRetenidos="2383.34" TotalImpuestosTrasladados="3200.00">
+    <cfdi:Retenciones>
+      <cfdi:Retencion Impuesto="001" Importe="250.00"/>
+      <cfdi:Retencion Impuesto="002" Importe="2133.34"/>
+    </cfdi:Retenciones>
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00"/>
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="aaaaaaaa-0000-4000-8000-000000000002" FechaTimbrado="2026-11-05T10:00:00" RfcProvCertif="AAA010101AAA"
+        SelloCFD="RUpFTVBMTy1TSU4tVkFMSURFWg==" NoCertificadoSAT="00000000000000000000" SelloSAT="RUpFTVBMTy1TSU4tVkFMSURFWg=="/>
+  </cfdi:Complemento>
+</cfdi:Comprobante>
