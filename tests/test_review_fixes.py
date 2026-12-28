@@ -167,7 +167,8 @@ def test_published_files_do_not_point_to_local_tooling():
 def test_documentation_matches_the_commands():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "cp -i config.example.toml" in readme
-    assert "borra su línea" not in readme and "--undo" in readme
+    docs = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "website/content/latest").rglob("*.md"))
+    assert "borra su línea" not in readme + docs and "--undo" in docs
     example = (ROOT / "config.example.toml").read_text(encoding="utf-8")
     assert "\nrfc = " in example.split("[clients")[0]
     assert "\nrfc = " not in "[clients" + example.split("[clients", 1)[1]

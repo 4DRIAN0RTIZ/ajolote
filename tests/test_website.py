@@ -1,6 +1,7 @@
 """The website: freezing docs, its links and resources, and the outputs it shows."""
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -107,9 +108,9 @@ def test_links_between_pages_resolve() -> None:
 
 
 def test_no_resource_is_loaded_from_another_host() -> None:
-    html = (WEBSITE / "index.html").read_text()
-    for tag in re.findall(r"<(?:script|link|img)\b[^>]*>", html):
-        assert not re.search(r'(?:src|href)="(?:https?:)?//', tag), tag
+    for page in WEBSITE.glob("*.html"):
+        for tag in re.findall(r"<(?:script|link|img)\b[^>]*>", page.read_text()):
+            assert not re.search(r'(?:src|href)="(?:https?:)?//', tag), f"{page.name}: {tag}"
     css = (WEBSITE / "assets/css/site.css").read_text()
     assert not re.search(r"url\(\s*['\"]?(?:https?:)?//|@import", css)
 
@@ -120,10 +121,11 @@ def test_release_workflow_freezes_and_commits_the_docs() -> None:
     assert 'website/content/"$VERSION" website/data/versions.json' in workflow
 
 
-def test_website_deploys_only_by_hand() -> None:
+def test_website_deploys_from_main_with_read_only_access() -> None:
     workflow = (ROOT / ".github/workflows/deploy-website.yml").read_text()
-    triggers = workflow.split("\non:\n")[1].split("\npermissions:")[0]
-    assert re.findall(r"^  (\w+):", triggers, re.MULTILINE) == ["workflow_dispatch"]
+    assert "branches: [main]" in workflow and "if: github.ref == 'refs/heads/main'" in workflow
+    assert "contents: read" in workflow and "write" not in workflow
+    assert "https://ajolote.cuevaneander.tech" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def shown_outputs() -> list:
@@ -163,12 +165,57 @@ def test_freeze_refuses_a_tag_older_than_the_current_release(repo: Path) -> None
     assert tree(repo / "website") == before
 
 
-def test_a_failed_copy_leaves_the_registry_untouched(repo: Path) -> None:
-    registry = repo / "website/data/versions.json"
-    before = registry.read_bytes()
-    (repo / "website/content").chmod(0o500)
-    try:
-        assert freeze(repo, "v0.1.0").returncode != 0
-        assert registry.read_bytes() == before
-    finally:
-        (repo / "website/content").chmod(0o700)
+def test_a_failed_copy_leaves_nothing_behind(repo: Path, tmp_path: Path) -> None:
+    fake = tmp_path / "bin" / "cp"
+    fake.parent.mkdir()
+    fake.write_text('#!/usr/bin/env bash\nmkdir -p "${@: -1}"\ntouch "${@: -1}/partial"\nexit 1\n')
+    fake.chmod(0o755)
+    before = tree(repo / "website")
+    env = {**os.environ, "PATH": f"{fake.parent}{os.pathsep}{os.environ['PATH']}"}
+    result = subprocess.run(
+        [str(repo / "scripts/freeze-docs.sh"), "v0.1.0"], env=env, capture_output=True
+    )
+    assert result.returncode != 0
+    assert tree(repo / "website") == before
+    assert not list((repo / "website/content").glob("v0.1.0*"))
+    assert freeze(repo, "v0.1.0").returncode == 0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_a_late_failure_does_not_replace_the_current_page() -> None:
+    result = subprocess.run(
+        ["node", str(ROOT / "tests/viewer_race.js"), str(WEBSITE / "assets/js/docs.js")],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "tool, script",
+    [
+        ("cat", "exit 1"),
+        ("mv", '[[ "${@: -1}" == *versions.json ]] && exit 1; exec /usr/bin/mv "$@"'),
+        # A signal arriving right after the snapshot is in place.
+        ("mv", '/usr/bin/mv "$@"; [[ "${@: -1}" != *versions.json ]] && kill -TERM $PPID; true'),
+    ],
+)
+def test_a_failed_registry_write_leaves_nothing_behind(
+    repo: Path, tmp_path: Path, tool: str, script: str
+) -> None:
+    fake = tmp_path / "bin" / tool
+    fake.parent.mkdir()
+    fake.write_text(f"#!/usr/bin/env bash\n{script}\n")
+    fake.chmod(0o755)
+    before = tree(repo / "website")
+    env = {**os.environ, "PATH": f"{fake.parent}{os.pathsep}{os.environ['PATH']}"}
+    result = subprocess.run(
+        [str(repo / "scripts/freeze-docs.sh"), "v0.1.0"], env=env, capture_output=True
+    )
+    if result.returncode != 0:
+        assert tree(repo / "website") == before
+        assert freeze(repo, "v0.1.0").returncode == 0
+    else:  # the fake was never used, so the release must be complete
+        assert (repo / "website/content/v0.1.0").is_dir()
+        assert [v["id"] for v in versions(repo)] == ["latest", "v0.1.0"]

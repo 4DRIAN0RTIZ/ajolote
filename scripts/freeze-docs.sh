@@ -20,8 +20,16 @@ VERSIONS="website/data/versions.json"
 
 # The registry is replaced only after the copy succeeded; a failure leaves
 # neither a new entry nor a new snapshot.
-STAGED="$(mktemp)"
-trap 'rm -f "$STAGED"' EXIT
+# Staged next to the registry so the final rename is atomic. While the staged
+# file exists the release is not published, whatever interrupted the script.
+STAGED="$(mktemp "$VERSIONS.XXXXXX")"
+PARTIAL="$DST.partial"
+cleanup() {
+  if [[ -e "$STAGED" ]]; then
+    rm -rf "$STAGED" "$PARTIAL" "$DST"
+  fi
+}
+trap cleanup EXIT
 python3 - "$VERSIONS" "$TAG" "$(date -u +%F)" "$STAGED" <<'PY'
 import json
 import sys
@@ -63,6 +71,9 @@ versions.insert(
 Path(sys.argv[4]).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
 
-cp -a "$SRC" "$DST"
-cat "$STAGED" > "$VERSIONS"
+rm -rf "$PARTIAL"
+cp -a "$SRC" "$PARTIAL"
+mv "$PARTIAL" "$DST"
+chmod 644 "$STAGED"
+mv "$STAGED" "$VERSIONS"
 echo "froze docs for $TAG"

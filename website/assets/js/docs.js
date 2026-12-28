@@ -31,8 +31,17 @@
     els.outline.replaceChildren();
   }
 
-  async function render({ focus = false } = {}) {
+  // A navigation the reader already left must not paint its page nor its error.
+  async function render(options) {
     const ticket = ++request;
+    try {
+      await draw(ticket, options);
+    } catch (error) {
+      if (ticket === request) throw error;
+    }
+  }
+
+  async function draw(ticket, { focus = false } = {}) {
     const params = new URLSearchParams(location.search);
     const versionId = params.get("v") || registry.default;
     const version = registry.versions.find((v) => v.id === versionId);
